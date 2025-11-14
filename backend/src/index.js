@@ -1,0 +1,39 @@
+const express = require('express'); //express 웹 프레임워크 - 서버 구축 모듈
+const cors = require('cors'); // 환경변수 .env 파일의 설정값들을 process.env로 사용할 수 있게 해줌
+const dotenv = require('dotenv'); // cors 설정 - 프론트엔드에서 백엔드 API를 호출 하기 위한 모듈
+
+// 각 기능별 라우터들을 불러옴 - API 엔드포인트들을 모듈화하여 관리
+const authRoutes = require('./routes/authRoutes');        // 인증 관련 API (/api/auth)
+const productRoutes = require('./routes/productRoutes');  // 상품 관련 API (/api/products)
+const userRoutes = require('./routes/userRoutes');        // 사용자 관련 API (/api/users)
+const cartRoutes = require('./routes/cartRoutes');        // 장바구니 관련 API (/api/cart)
+
+const setupDatabase = require('./config/dbsetup'); // 데이터베이스 초기 설정 함수 - 테이블 생성 및 샘플 데이터 삽입
+
+dotenv.config(); // 환경변수 파일 (.env) 로드 - DB 접속 정보 ,JWT 시크릿 등을 설정
+
+const app = express(); // express 애플리케이션 인스턴스 생성  - 서버의 핵심 객체
+
+app.use(cors()); // CORS 미들웨어 - 프론트엔드 localhost:3000 에서 백엔드 loaclhost:3001 호출 허용
+app.use(express.json()); // JSON 파싱 미들웨어 - 클라이언트에서 전송된 JSON 데이터를 파싱하여 req.body로 저장 
+
+app.use('/api/auth', authRoutes);         // 인증: 회원가입, 로그인
+app.use('/api/products', productRoutes);  // 상품: 목록조회, 생성, 수정, 삭제
+app.use('/api/users', userRoutes);        // 사용자: 프로필 조회
+app.use('/api/cart', cartRoutes);         // 장바구니: 추가, 조회, 수정, 삭제
+
+const PORT = process.env.PORT || 3001; // 포트 번호 설정 - 환경변수 .env 파일에서 설정값을 가져오거나 기본값 3001 사용
+
+app.get('/', (req, res) => {
+    res.send("don't spend you time on drinking!");
+});    // 루트 경로 테스트용 엔드포인트 - 서버 동작 확인용
+
+const startServer = async () => {
+    await setupDatabase();
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
+};
+
+//서버 실행
+startServer();
